@@ -1,96 +1,72 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
 import Card from "../components/docs/Card.astro";
-import { getPublishedDocs, hrefForEntry } from "../lib/docs";
-import { sectionMeta } from "../data/navigation";
+import DocsLayout from "../layouts/DocsLayout.astro";
+import { buildNavigation, getPublishedDocs, hrefForEntry } from "../lib/docs";
+import { sectionMeta, type SectionKey } from "../data/navigation";
 
 const docs = await getPublishedDocs();
-const featuredDocs = docs.slice(0, 4);
+const navigation = buildNavigation(docs);
+const featuredDocs = docs.slice(0, 5);
+const headings = [
+  { depth: 2, slug: "how-this-site-works", text: "How this site works" },
+  { depth: 2, slug: "browse-by-section", text: "Browse by section" },
+  { depth: 2, slug: "starter-pages", text: "Starter pages" },
+];
 ---
 
-<BaseLayout
+<DocsLayout
   title="CollabIntakes Help Center"
   description="Mintlify-style, self-owned documentation for CollabIntakes."
+  summary="A self-owned help center with MDX content, a persistent left navigation, and a static deployment path for GitHub plus Cloudflare Pages."
+  currentHref="/"
+  groups={navigation}
+  headings={headings}
 >
-  <div class="landing">
-    <header class="landing-nav">
-      <div class="landing-nav__brand">
-        <span>CollabIntakes</span>
-        <strong>Help Center</strong>
-      </div>
+  <section class="doc-home">
+    <p class="doc-home__eyebrow">Overview</p>
+    <h1>Documentation that stays easy to edit and easy to browse.</h1>
+    <p class="doc-home__lede">
+      This site is organized like a product docs portal rather than a marketing page. The left
+      column stays persistent, pages remain narrow and readable, and new help content is added as
+      MDX files that both collaborators can manage locally before publishing through GitHub and
+      Cloudflare.
+    </p>
 
-      <div class="landing-nav__links">
-        <a href="/docs/getting-started/overview/">Start here</a>
-        <a href="/docs/how-to-guides/submit-an-intake/">See a how-to</a>
-      </div>
-    </header>
+    <div class="doc-home__meta">
+      <span>Source format: `src/content/docs/**/*.mdx`</span>
+      <span>Deployment model: static Astro build</span>
+      <span>Video workflow: inline embeds inside task pages</span>
+    </div>
 
-    <section class="hero">
-      <div class="hero__panel">
-        <p class="hero__eyebrow">Self-serve documentation</p>
-        <h1>Help content you can manage locally and publish anywhere.</h1>
-        <p class="hero__lede">
-          This site is built for a simple workflow: you and your partner add or edit MDX files,
-          preview locally, push to GitHub, and let Cloudflare publish a static docs site.
-        </p>
+    <h2 id="how-this-site-works">How this site works</h2>
+    <p>
+      Each documentation page is a local content file with frontmatter for ordering and section
+      placement. That keeps the workflow simple for two editors: edit content, preview locally,
+      review in GitHub, and publish a fresh static build.
+    </p>
 
-        <div class="hero__actions">
-          <a href="/docs/getting-started/overview/">Open documentation</a>
-          <a href="/docs/workflows/documentation-workflow/">View authoring workflow</a>
-        </div>
-      </div>
+    <h2 id="browse-by-section">Browse by section</h2>
+    <div class="card-grid">
+      {Object.entries(sectionMeta).map(([key, meta]) => {
+        const firstDoc = docs.find((entry) => entry.data.section === (key as SectionKey));
 
-      <aside class="hero__summary">
-        <div class="hero__metric">
-          <strong>Astro + MDX</strong>
-          <span>Fast local previews and Git-friendly content editing.</span>
-        </div>
-        <div class="hero__metric">
-          <strong>Inline video</strong>
-          <span>Each guide can embed a walkthrough directly inside the page.</span>
-        </div>
-        <div class="hero__metric">
-          <strong>Cloudflare-ready</strong>
-          <span>Static output keeps deployment simple once the repo is connected.</span>
-        </div>
-      </aside>
-    </section>
+        if (!firstDoc) return null;
 
-    <section class="landing-sections">
-      <div class="section-panel">
-        <h2>Documentation map</h2>
-        <div class="section-grid">
-          {Object.entries(sectionMeta).map(([key, meta]) => (
-            <Card
-              title={meta.title}
-              href={hrefForEntry(docs.find((entry) => entry.data.section === key)!)}
-              description={meta.description}
-            />
-          ))}
-        </div>
-      </div>
+        return (
+          <Card
+            title={meta.title}
+            href={hrefForEntry(firstDoc)}
+            description={meta.description}
+          />
+        );
+      })}
+    </div>
 
-      <div class="section-panel">
-        <h2>Starter content</h2>
-        <div class="card-grid">
-          {featuredDocs.map((doc) => (
-            <Card
-              title={doc.data.title}
-              href={hrefForEntry(doc)}
-              description={doc.data.description}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div class="authoring-panel">
-        <h2>Authoring model</h2>
-        <p>
-          Each page lives as an `.mdx` file under `src/content/docs/`. The folder path becomes the
-          URL, the frontmatter controls title and ordering, and rich components such as callouts,
-          cards, and inline videos are available inside the document body.
-        </p>
-      </div>
-    </section>
-  </div>
-</BaseLayout>
+    <h2 id="starter-pages">Starter pages</h2>
+    <div class="card-grid">
+      {featuredDocs.map((doc) => (
+        <Card title={doc.data.title} href={hrefForEntry(doc)} description={doc.data.description} />
+      ))}
+    </div>
+  </section>
+</DocsLayout>

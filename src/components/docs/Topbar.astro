@@ -1,0 +1,25 @@
+---
+type Props = {
+  title?: string;
+};
+
+const { title = "CollabIntakes Docs" } = Astro.props;
+---
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__brand" href="/">
+      <span class="topbar__brand-mark">CI</span>
+      <span>{title}</span>
+    </a>
+
+    <div class="topbar__actions">
+      <a href="/docs/getting-started/overview/">Documentation</a>
+      <a href="/docs/how-to-guides/submit-an-intake/">Guides</a>
+      <button class="topbar__search" type="button" aria-label="Search documentation">
+        <span>Search...</span>
+        <kbd>⌘K</kbd>
+      </button>
+    </div>
+  </div>
+</header>
