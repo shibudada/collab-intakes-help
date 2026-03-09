@@ -1,0 +1,35 @@
+---
+import type { DocEntry } from "../../lib/docs";
+import { hrefForEntry } from "../../lib/docs";
+
+type Props = {
+  previous?: DocEntry;
+  next?: DocEntry;
+};
+
+const { previous, next } = Astro.props;
+---
+
+{
+  (previous || next) && (
+    <nav class="doc-pager" aria-label="Page navigation">
+      {previous ? (
+        <a class="doc-pager__link" href={hrefForEntry(previous)}>
+          <span class="doc-pager__eyebrow">Previous</span>
+          <strong>{previous.data.title}</strong>
+        </a>
+      ) : (
+        <span />
+      )}
+
+      {next ? (
+        <a class="doc-pager__link doc-pager__link--next" href={hrefForEntry(next)}>
+          <span class="doc-pager__eyebrow">Next</span>
+          <strong>{next.data.title}</strong>
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}

@@ -1,0 +1,14 @@
+---
+type Props = {
+  title: string;
+  href: string;
+  description: string;
+};
+
+const { title, href, description } = Astro.props;
+---
+
+<a class="card" href={href}>
+  <strong>{title}</strong>
+  <p>{description}</p>
+</a>

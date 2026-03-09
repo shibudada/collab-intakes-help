@@ -1,0 +1,46 @@
+---
+title: Documentation Update Workflow
+description: Define how you and your business partner can jointly manage the help content without creating process overhead.
+section: workflows
+order: 1
+summary: This page documents the operating model for adding, editing, reviewing, and publishing docs through GitHub and Cloudflare.
+---
+
+## Source of truth
+
+The source of truth is the local repository. Each documentation page is stored as an `.mdx` file in
+`src/content/docs/`, which means:
+
+- The URL structure stays predictable.
+- GitHub tracks every content change.
+- Both collaborators can review edits before publishing.
+
+## Recommended collaboration model
+
+1. One person drafts or updates the page content locally.
+2. The other person reviews the wording, screenshots, and accuracy.
+3. Merge the approved changes into the GitHub repository.
+4. Let Cloudflare publish the new static build.
+
+<Callout title="Fastest workflow" tone="note">
+  Keep one page per user question or task. Small pages are easier to review, easier to update, and
+  less likely to go stale after product changes.
+</Callout>
+
+## Page authoring checklist
+
+- Put the page in the correct section folder.
+- Use frontmatter for `title`, `description`, `section`, and `order`.
+- Write the task steps in plain language.
+- Add screenshots only where the UI is not self-explanatory.
+- Embed the video inline if one is available.
+- Link to the next likely guide the user will need.
+
+## Publishing flow
+
+For production later, the simple path is:
+
+1. Push changes to GitHub.
+2. Connect the repository to Cloudflare Pages.
+3. Use `npm run build` as the build command.
+4. Publish the generated `dist/` output.

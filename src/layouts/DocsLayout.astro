@@ -1,0 +1,58 @@
+---
+import Sidebar from "../components/docs/Sidebar.astro";
+import TableOfContents from "../components/docs/TableOfContents.astro";
+import Pager from "../components/docs/Pager.astro";
+import BaseLayout from "./BaseLayout.astro";
+import type { DocEntry, NavGroup } from "../lib/docs";
+
+type Heading = {
+  depth: number;
+  slug: string;
+  text: string;
+};
+
+type Props = {
+  title: string;
+  description: string;
+  summary?: string;
+  currentHref: string;
+  groups: NavGroup[];
+  headings: Heading[];
+  previous?: DocEntry;
+  next?: DocEntry;
+};
+
+const {
+  title,
+  description,
+  summary,
+  currentHref,
+  groups,
+  headings,
+  previous,
+  next,
+} = Astro.props;
+---
+
+<BaseLayout title={`${title} | CollabIntakes Help`} description={description}>
+  <div class="docs-shell">
+    <Sidebar groups={groups} currentHref={currentHref} />
+
+    <main class="docs-main">
+      <header class="doc-header">
+        <p class="doc-header__eyebrow">CollabIntakes Help</p>
+        <h1>{title}</h1>
+        <p class="doc-header__description">{description}</p>
+        {summary && <p class="doc-header__summary">{summary}</p>}
+      </header>
+
+      <article class="doc-content">
+        <slot />
+      </article>
+
+      <Pager previous={previous} next={next} />
+    </main>
+
+    <TableOfContents headings={headings} />
+  </div>
+</BaseLayout>

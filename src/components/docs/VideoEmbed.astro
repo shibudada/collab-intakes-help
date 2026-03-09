@@ -1,0 +1,68 @@
+---
+type Props = {
+  url: string;
+  title?: string;
+};
+
+const { url, title = "Video walkthrough" } = Astro.props;
+
+function getEmbedUrl(rawUrl: string) {
+  let parsed: URL;
+
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return undefined;
+  }
+
+  if (parsed.hostname.includes("youtube.com")) {
+    const videoId = parsed.searchParams.get("v");
+    return videoId ? `https://www.youtube.com/embed/${videoId}` : undefined;
+  }
+
+  if (parsed.hostname === "youtu.be") {
+    const videoId = parsed.pathname.replace("/", "");
+    return videoId ? `https://www.youtube.com/embed/${videoId}` : undefined;
+  }
+
+  if (parsed.hostname.includes("vimeo.com")) {
+    const videoId = parsed.pathname.split("/").filter(Boolean).pop();
+    return videoId ? `https://player.vimeo.com/video/${videoId}` : undefined;
+  }
+
+  if (parsed.hostname.includes("loom.com")) {
+    const videoId = parsed.pathname.split("/").filter(Boolean).pop();
+    return videoId ? `https://www.loom.com/embed/${videoId}` : undefined;
+  }
+
+  return undefined;
+}
+
+const embedUrl = getEmbedUrl(url);
+---
+
+<section class="video-embed">
+  <div class="video-embed__header">
+    <h2>{title}</h2>
+    <a href={url} target="_blank" rel="noreferrer">Open source video</a>
+  </div>
+
+  {
+    embedUrl ? (
+      <div class="video-embed__frame">
+        <iframe
+          src={embedUrl}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+        />
+      </div>
+    ) : (
+      <p class="video-embed__fallback">
+        This provider cannot be embedded automatically yet. Use the external link above.
+      </p>
+    )
+  }
+</section>

@@ -1,0 +1,15 @@
+---
+type Props = {
+  tone?: "note" | "tip" | "warning";
+  title?: string;
+};
+
+const { tone = "note", title } = Astro.props;
+---
+
+<aside class:list={["callout", `callout--${tone}`]}>
+  {title && <strong>{title}</strong>}
+  <div class="callout__body">
+    <slot />
+  </div>
+</aside>

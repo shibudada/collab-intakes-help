@@ -1,0 +1,40 @@
+---
+import type { NavGroup } from "../../lib/docs";
+
+type Props = {
+  groups: NavGroup[];
+  currentHref: string;
+};
+
+const { groups, currentHref } = Astro.props;
+---
+
+<aside class="sidebar">
+  <a class="sidebar-home" href="/">
+    <span class="sidebar-home__eyebrow">CollabIntakes</span>
+    <span class="sidebar-home__title">Help Center</span>
+  </a>
+
+  <nav aria-label="Documentation">
+    {
+      groups.map((group) => (
+        <section class="sidebar-group">
+          <h2>{group.title}</h2>
+          <ul>
+            {group.items.map((item) => {
+              const isActive = item.href === currentHref;
+
+              return (
+                <li>
+                  <a class:list={{ active: isActive }} href={item.href}>
+                    <span>{item.title}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
+    }
+  </nav>
+</aside>
